@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>프리미엄 To-Do 리스트</title>
+<style>
+:root{--bg:#0f0f23;--card:#17172f;--card2:#1e1e3f;--border:rgba(255,255,255,.08);--text:#f5f7ff;--muted:#9aa4c3;--accent:#7c5cff;--success:#22c55e;--danger:#ef4444;--warning:#f59e0b;--shadow:0 20px 50px rgba(0,0,0,.35)}
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(circle at top left,#232350 0%,transparent 40%),radial-gradient(circle at bottom right,#1a1a40 0%,transparent 40%),var(--bg);color:var(--text);min-height:100vh;padding:20px}
+.container{max-width:900px;margin:auto}.header{text-align:center;margin-bottom:30px;animation:fadeUp .6s ease}.header h1{font-size:2.3rem;font-weight:800;background:linear-gradient(135deg,#fff,#9f8cff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.header p{color:var(--muted);margin-top:8px}
+.card{background:rgba(23,23,47,.8);backdrop-filter:blur(15px);border:1px solid var(--border);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.form-grid{display:grid;grid-template-columns:1fr 140px 170px auto;gap:12px}
+input,select{background:var(--card2);border:1px solid var(--border);color:white;padding:14px;border-radius:12px;outline:none;transition:.25s}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(124,92,255,.15)}
+button{border:none;cursor:pointer;transition:.25s}.add-btn{background:linear-gradient(135deg,#7c5cff,#5b7cff);color:white;font-weight:700;padding:14px 22px;border-radius:12px}.add-btn:hover{transform:translateY(-2px)}
+.stats{display:flex;gap:12px;margin:22px 0}.stat{flex:1;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;text-align:center}.stat h3{font-size:1.7rem}.stat span{color:var(--muted);font-size:.9rem}
+.todo-list{display:flex;flex-direction:column;gap:14px}.todo{background:var(--card);border:1px solid var(--border);border-left:5px solid;border-radius:18px;padding:18px;display:flex;gap:15px;align-items:flex-start;animation:slideIn .35s ease;transition:.25s}.todo:hover{transform:translateY(-2px)}
+.priority-high{border-left-color:#ef4444}.priority-medium{border-left-color:#f59e0b}.priority-low{border-left-color:#22c55e}.todo.completed{opacity:.55}.todo.completed .title{text-decoration:line-through}
+.checkbox{width:22px;height:22px;accent-color:var(--success);margin-top:3px}.content{flex:1}.title{font-size:1.05rem;font-weight:700;margin-bottom:8px}
+.meta{display:flex;gap:10px;flex-wrap:wrap}.badge{padding:5px 10px;border-radius:999px;font-size:.8rem}.high{background:rgba(239,68,68,.18);color:#ff7f7f}.medium{background:rgba(245,158,11,.18);color:#ffc86b}.low{background:rgba(34,197,94,.18);color:#78f0a0}.deadline{background:rgba(255,255,255,.06);color:var(--muted)}.urgent{animation:pulse 1.5s infinite;color:#ff9090!important;border:1px solid rgba(239,68,68,.4)}
+.delete-btn{background:rgba(239,68,68,.15);color:#ff7f7f;width:42px;height:42px;border-radius:12px;font-size:18px}.delete-btn:hover{background:#ef4444;color:white}.empty{text-align:center;padding:50px;color:var(--muted)}
+.toast{position:fixed;bottom:30px;right:30px;background:#1f2937;color:white;padding:16px 22px;border-radius:14px;box-shadow:var(--shadow);transform:translateY(120px);opacity:0;transition:.35s;z-index:100}.toast.show{transform:translateY(0);opacity:1}
+@keyframes slideIn{from{opacity:0;transform:translateY(20px)}}@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}}@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(239,68,68,0);background:rgba(239,68,68,.12)}}
+@media(max-width:768px){.form-grid{grid-template-columns:1fr}.stats{flex-direction:column}.todo{padding:15px}}
+</style></head><body>
+<div class="container"><div class="header"><h1>✓ 프리미엄 To-Do 리스트</h1><p>일정을 효율적으로 관리하세요</p></div>
+<div class="card"><div class="form-grid"><input id="task" placeholder="할 일을 입력하세요"><select id="priority"><option value="high">높음</option><option value="medium" selected>보통</option><option value="low">낮음</option></select><input type="date" id="deadline"><button class="add-btn" onclick="addTodo()">추가</button></div></div>
+<div class="stats"><div class="stat"><h3 id="total">0</h3><span>전체</span></div><div class="stat"><h3 id="active">0</h3><span>진행중</span></div><div class="stat"><h3 id="done">0</h3><span>완료</span></div></div>
+<div class="todo-list" id="list"></div></div><div class="toast" id="toast"></div>
+<script>
+let todos=JSON.parse(localStorage.getItem("premiumTodos"))||[];
+const save=()=>localStorage.setItem("premiumTodos",JSON.stringify(todos));
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2500)}
+const priorityText=p=>({high:"높음",medium:"보통",low:"낮음"})[p];
+const isUrgent=d=>d&&((new Date(d)-new Date())>0&&(new Date(d)-new Date())<86400000);
+function render(){const l=document.getElementById("list");l.innerHTML=todos.length?todos.map(t=>`<div class="todo priority-${t.priority} ${t.completed?'completed':''}"><input class="checkbox" type="checkbox" ${t.completed?'checked':''} onchange="toggle(${t.id})"><div class="content"><div class="title">${t.task}</div><div class="meta"><div class="badge ${t.priority}">${priorityText(t.priority)}</div>${t.deadline?`<div class="badge deadline ${isUrgent(t.deadline)?'urgent':''}">📅 ${t.deadline}</div>`:''}</div></div><button class="delete-btn" onclick="removeTodo(${t.id})">✕</button></div>`).join(''):'<div class="empty">등록된 할 일이 없습니다.</div>'; total.textContent=todos.length;done.textContent=todos.filter(t=>t.completed).length;active.textContent=todos.filter(t=>!t.completed).length;save()}
+function addTodo(){const task=document.getElementById("task"),priority=document.getElementById("priority"),deadline=document.getElementById("deadline");if(!task.value.trim()) return toast("할 일을 입력하세요.");todos.unshift({id:Date.now(),task:task.value.trim(),priority:priority.value,deadline:deadline.value,completed:false});task.value='';deadline.value='';render();toast("할 일이 추가되었습니다.")}
+function toggle(id){const t=todos.find(x=>x.id===id);t.completed=!t.completed;render();toast(t.completed?"완료 처리되었습니다.":"진행중으로 변경되었습니다.")}
+function removeTodo(id){todos=todos.filter(t=>t.id!==id);render();toast("삭제되었습니다.")}
+document.getElementById("task").addEventListener("keypress",e=>e.key==="Enter"&&addTodo());render();
+</script></body></html>

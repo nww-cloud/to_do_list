@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>To-Do — 오늘의 할 일</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+  :root{
+    --bg:#0f0f23;
+    --bg-grad-a:#141432;
+    --bg-grad-b:#0a0a1a;
+    --surface:#181832;
+    --surface-2:#1f1f42;
+    --border:#2a2a52;
+    --border-soft:rgba(255,255,255,0.06);
+    --text:#eceaf6;
+    --text-dim:#9694b8;
+    --text-faint:#5f5d80;
+    --accent:#8b7cf6;
+    --accent-2:#c084fc;
+    --accent-glow:rgba(139,124,246,0.35);
+
+    --high:#ff5470;
+    --high-bg:rgba(255,84,112,0.12);
+    --high-border:rgba(255,84,112,0.45);
+
+    --mid:#ffb84d;
+    --mid-bg:rgba(255,184,77,0.12);
+    --mid-border:rgba(255,184,77,0.45);
+
+    --low:#4ecdc4;
+    --low-bg:rgba(78,205,196,0.12);
+    --low-border:rgba(78,205,196,0.45);
+
+    --danger:#ff3860;
+    --success:#4ecdc4;
+    --radius:16px;
+    --radius-sm:10px;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% -10%, rgba(139,124,246,0.16), transparent 45%),
+      radial-gradient(circle at 100% 0%, rgba(192,132,252,0.10), transparent 40%),
+      linear-gradient(180deg, var(--bg-grad-a), var(--bg) 30%, var(--bg-grad-b));
+    color:var(--text);
+    font-family:'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+    letter-spacing:-0.01em;
+    padding:48px 20px 100px;
+    display:flex;
+    justify-content:center;
+  }
+
+  .app{
+    width:100%;
+    max-width:640px;
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    margin-bottom:28px;
+    gap:16px;
+  }
+
+  .header-title{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+
+  .eyebrow{
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:0.14em;
+    color:var(--accent-2);
+    text-transform:uppercase;
+  }
+
+  h1{
+    margin:0;
+    font-size:28px;
+    font-weight:800;
+    background:linear-gradient(135deg, #fff, var(--accent-2) 120%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+
+  .stats{
+    display:flex;
+    gap:14px;
+    font-family:'SF Mono','JetBrains Mono',monospace;
+  }
+
+  .stat{
+    text-align:right;
+  }
+  .stat .num{
+    font-size:20px;
+    font-weight:700;
+    color:var(--text);
+    line-height:1;
+  }
+  .stat .label{
+    font-size:11px;
+    color:var(--text-faint);
+    margin-top:4px;
+  }
+
+  /* ---------- Form Card ---------- */
+  .form-card{
+    background:linear-gradient(180deg, var(--surface-2), var(--surface));
+    border:1px solid var(--border-soft);
+    border-radius:var(--radius);
+    padding:20px;
+    box-shadow:0 20px 40px -20px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.04);
+    margin-bottom:28px;
+  }
+
+  .field-row{
+    display:flex;
+    gap:10px;
+    margin-bottom:10px;
+  }
+
+  .field-row:last-child{margin-bottom:0;}
+
+  input[type="text"], input[type="date"], select{
+    width:100%;
+    background:rgba(255,255,255,0.03);
+    border:1px solid var(--border);
+    color:var(--text);
+    font-family:inherit;
+    font-size:14.5px;
+    padding:12px 14px;
+    border-radius:var(--radius-sm);
+    outline:none;
+    transition:border-color .18s ease, background .18s ease, box-shadow .18s ease;
+    -webkit-appearance:none;
+    appearance:none;
+  }
+
+  input[type="text"]::placeholder{color:var(--text-faint);}
+
+  input[type="text"]:focus, input[type="date"]:focus, select:focus{
+    border-color:var(--accent);
+    background:rgba(139,124,246,0.06);
+    box-shadow:0 0 0 3px var(--accent-glow);
+  }
+
+  input[type="date"]{
+    color-scheme:dark;
+  }
+
+  select{
+    cursor:pointer;
+  }
+
+  .row-2{
+    display:flex;
+    gap:10px;
+  }
+  .row-2 > *{flex:1;}
+
+  .add-btn{
+    width:100%;
+    padding:13px 14px;
+    border:none;
+    border-radius:var(--radius-sm);
+    background:linear-gradient(135deg, var(--accent), var(--accent-2));
+    color:#0f0f23;
+    font-weight:700;
+    font-size:14.5px;
+    cursor:pointer;
+    letter-spacing:-0.01em;
+    transition:transform .15s ease, box-shadow .15s ease, filter .15s ease;
+    box-shadow:0 8px 20px -8px var(--accent-glow);
+  }
+  .add-btn:hover{
+    transform:translateY(-1px);
+    filter:brightness(1.06);
+    box-shadow:0 12px 26px -8px var(--accent-glow);
+  }
+  .add-btn:active{
+    transform:translateY(0px) scale(0.99);
+  }
+
+  /* ---------- Filter Bar ---------- */
+  .filter-bar{
+    display:flex;
+    gap:8px;
+    margin-bottom:16px;
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .filter-bar::-webkit-scrollbar{display:none;}
+
+  .filter-chip{
+    flex:0 0 auto;
+    padding:7px 14px;
+    border-radius:999px;
+    border:1px solid var(--border);
+    background:rgba(255,255,255,0.02);
+    color:var(--text-dim);
+    font-size:12.5px;
+    font-weight:600;
+    cursor:pointer;
+    transition:all .16s ease;
+    white-space:nowrap;
+  }
+  .filter-chip.active{
+    background:rgba(139,124,246,0.14);
+    border-color:var(--accent);
+    color:#d9d3ff;
+  }
+  .filter-chip:hover{border-color:var(--accent);}
+
+  /* ---------- List ---------- */
+  .list{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+
+  .item{
+    position:relative;
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    background:var(--surface);
+    border:1px solid var(--border-soft);
+    border-left:3px solid transparent;
+    border-radius:var(--radius-sm);
+    padding:14px 14px 14px 16px;
+    animation:slideIn .32s cubic-bezier(.2,.8,.2,1);
+    transition:transform .2s ease, opacity .2s ease, box-shadow .2s ease, border-color .2s ease;
+  }
+
+  .item:hover{
+    box-shadow:0 10px 24px -14px rgba(0,0,0,0.7);
+  }
+
+  .item.priority-high{border-left-color:var(--high);}
+  .item.priority-mid{border-left-color:var(--mid);}
+  .item.priority-low{border-left-color:var(--low);}
+
+  .item.urgent{
+    box-shadow:0 0 0 1px var(--high-border), 0 0 22px -6px rgba(255,84,112,0.35);
+    animation:slideIn .32s cubic-bezier(.2,.8,.2,1), pulseUrgent 2.2s ease-in-out infinite;
+  }
+
+  @keyframes pulseUrgent{
+    0%,100%{ box-shadow:0 0 0 1px var(--high-border), 0 0 16px -6px rgba(255,84,112,0.3);}
+    50%{ box-shadow:0 0 0 1px var(--high-border), 0 0 28px -4px rgba(255,84,112,0.55);}
+  }
+
+  @keyframes slideIn{
+    from{opacity:0; transform:translateY(-8px) scale(0.98);}
+    to{opacity:1; transform:translateY(0) scale(1);}
+  }
+
+  .item.removing{
+    animation:slideOut .26s ease forwards;
+  }
+  @keyframes slideOut{
+    to{opacity:0; transform:translateX(24px) scale(0.96); margin-top:-70px; padding-top:0; padding-bottom:0; height:0;}
+  }
+
+  .checkbox{
+    flex:0 0 auto;
+    width:22px;
+    height:22px;
+    border-radius:7px;
+    border:1.5px solid var(--border);
+    margin-top:2px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:all .16s ease;
+    background:rgba(255,255,255,0.02);
+  }
+  .checkbox:hover{border-color:var(--accent);}
+  .checkbox svg{
+    width:13px;height:13px;
+    opacity:0;
+    transform:scale(0.5);
+    transition:all .16s ease;
+  }
+  .item.done .checkbox{
+    background:linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-color:transparent;
+  }
+  .item.done .checkbox svg{opacity:1; transform:scale(1);}
+
+  .item-body{flex:1; min-width:0;}
+
+  .item-title{
+    font-size:15px;
+    font-weight:600;
+    color:var(--text);
+    word-break:break-word;
+    transition:color .2s ease;
+  }
+  .item.done .item-title{
+    color:var(--text-faint);
+    text-decoration:line-through;
+    text-decoration-color:var(--text-faint);
+  }
+
+  .item-meta{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:8px;
+    flex-wrap:wrap;
+  }
+
+  .badge{
+    font-size:11px;
+    font-weight:700;
+    padding:3px 9px;
+    border-radius:999px;
+    letter-spacing:0.01em;
+  }
+  .badge.high{background:var(--high-bg); color:var(--high); border:1px solid var(--high-border);}
+  .badge.mid{background:var(--mid-bg); color:var(--mid); border:1px solid var(--mid-border);}
+  .badge.low{background:var(--low-bg); color:var(--low); border:1px solid var(--low-border);}
+
+  .due{
+    font-size:11.5px;
+    font-family:'SF Mono','JetBrains Mono',monospace;
+    color:var(--text-dim);
+    display:flex;
+    align-items:center;
+    gap:4px;
+  }
+  .due.overdue{color:var(--high); font-weight:700;}
+  .due.today{color:var(--mid); font-weight:700;}
+
+  .delete-btn{
+    flex:0 0 auto;
+    width:30px;
+    height:30px;
+    border-radius:8px;
+    border:none;
+    background:transparent;
+    color:var(--text-faint);
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:all .16s ease;
+    margin-top:-2px;
+  }
+  .delete-btn:hover{
+    background:rgba(255,56,96,0.12);
+    color:var(--danger);
+  }
+  .delete-btn svg{width:16px;height:16px;}
+
+  /* ---------- Empty State ---------- */
+  .empty{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--text-faint);
+  }
+  .empty-icon{
+    font-size:34px;
+    margin-bottom:12px;
+    opacity:0.6;
+  }
+  .empty-title{
+    font-size:15px;
+    font-weight:600;
+    color:var(--text-dim);
+    margin-bottom:4px;
+  }
+  .empty-sub{
+    font-size:13px;
+  }
+
+  /* ---------- Toast ---------- */
+  .toast-wrap{
+    position:fixed;
+    bottom:24px;
+    left:50%;
+    transform:translateX(-50%);
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    z-index:999;
+    width:100%;
+    max-width:400px;
+    padding:0 20px;
+    pointer-events:none;
+  }
+
+  .toast{
+    background:rgba(24,24,50,0.92);
+    backdrop-filter:blur(12px);
+    border:1px solid var(--border);
+    border-left:3px solid var(--accent);
+    color:var(--text);
+    padding:12px 16px;
+    border-radius:var(--radius-sm);
+    font-size:13.5px;
+    font-weight:600;
+    box-shadow:0 16px 32px -12px rgba(0,0,0,0.7);
+    animation:toastIn .3s cubic-bezier(.2,.8,.2,1), toastOut .3s ease forwards 2.4s;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .toast.success{border-left-color:var(--success);}
+  .toast.danger{border-left-color:var(--danger);}
+
+  @keyframes toastIn{
+    from{opacity:0; transform:translateY(14px) scale(0.95);}
+    to{opacity:1; transform:translateY(0) scale(1);}
+  }
+  @keyframes toastOut{
+    to{opacity:0; transform:translateY(-6px) scale(0.97);}
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:520px){
+    body{padding:28px 14px 90px;}
+    header{flex-direction:column; align-items:flex-start; gap:10px;}
+    .stats{align-self:flex-start;}
+    .row-2{flex-direction:column;}
+    h1{font-size:24px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <div class="header-title">
+      <span class="eyebrow">Focus List</span>
+      <h1>오늘의 할 일</h1>
+    </div>
+    <div class="stats">
+      <div class="stat">
+        <div class="num" id="stat-active">0</div>
+        <div class="label">진행중</div>
+      </div>
+      <div class="stat">
+        <div class="num" id="stat-done">0</div>
+        <div class="label">완료</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="form-card">
+    <div class="field-row">
+      <input type="text" id="input-title" placeholder="할 일을 입력하세요" maxlength="100" autocomplete="off">
+    </div>
+    <div class="field-row row-2">
+      <select id="input-priority">
+        <option value="high">🔴 높음</option>
+        <option value="mid" selected>🟡 보통</option>
+        <option value="low">🟢 낮음</option>
+      </select>
+      <input type="date" id="input-due">
+    </div>
+    <div class="field-row">
+      <button class="add-btn" id="btn-add">추가하기</button>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-chip active" data-filter="all">전체</button>
+    <button class="filter-chip" data-filter="active">진행중</button>
+    <button class="filter-chip" data-filter="done">완료</button>
+    <button class="filter-chip" data-filter="high">🔴 높음</button>
+    <button class="filter-chip" data-filter="mid">🟡 보통</button>
+    <button class="filter-chip" data-filter="low">🟢 낮음</button>
+  </div>
+
+  <div class="list" id="list"></div>
+  <div class="empty" id="empty" style="display:none;">
+    <div class="empty-icon">🌙</div>
+    <div class="empty-title">할 일이 없어요</div>
+    <div class="empty-sub">위에서 새로운 할 일을 추가해보세요</div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+(function(){
+  const STORAGE_KEY = 'premium-todo-list-v1';
+
+  const $list = document.getElementById('list');
+  const $empty = document.getElementById('empty');
+  const $inputTitle = document.getElementById('input-title');
+  const $inputPriority = document.getElementById('input-priority');
+  const $inputDue = document.getElementById('input-due');
+  const $btnAdd = document.getElementById('btn-add');
+  const $toastWrap = document.getElementById('toast-wrap');
+  const $statActive = document.getElementById('stat-active');
+  const $statDone = document.getElementById('stat-done');
+  const $filterChips = document.querySelectorAll('.filter-chip');
+
+  let todos = [];
+  let currentFilter = 'all';
+
+  function loadTodos(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      todos = raw ? JSON.parse(raw) : [];
+    }catch(e){
+      todos = [];
+    }
+  }
+
+  function saveTodos(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+    }catch(e){
+      showToast('저장에 실패했어요. 브라우저 저장 공간을 확인해주세요.', 'danger');
+    }
+  }
+
+  function uid(){
+    return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,8);
+  }
+
+  function priorityLabel(p){
+    return p === 'high' ? '높음' : p === 'mid' ? '보통' : '낮음';
+  }
+
+  function getDueInfo(dueStr){
+    if(!dueStr) return null;
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    const due = new Date(dueStr + 'T00:00:00');
+    const diffDays = Math.round((due - today) / (1000*60*60*24));
+
+    let text, cls, urgent = false;
+    if(diffDays < 0){
+      text = `마감 ${Math.abs(diffDays)}일 지남`;
+      cls = 'overdue';
+      urgent = true;
+    } else if(diffDays === 0){
+      text = '오늘 마감';
+      cls = 'today';
+      urgent = true;
+    } else if(diffDays === 1){
+      text = '내일 마감';
+      cls = 'today';
+      urgent = true;
+    } else if(diffDays <= 3){
+      text = `${diffDays}일 남음`;
+      cls = '';
+      urgent = false;
+    } else {
+      const m = due.getMonth()+1;
+      const d = due.getDate();
+      text = `${m}월 ${d}일 마감`;
+      cls = '';
+      urgent = false;
+    }
+    return {text, cls, urgent};
+  }
+
+  function showToast(message, type){
+    const toast = document.createElement('div');
+    toast.className = 'toast' + (type ? ' ' + type : '');
+    toast.textContent = message;
+    $toastWrap.appendChild(toast);
+    setTimeout(() => {
+      toast.remove();
+    }, 2700);
+  }
+
+  function iconCheck(){
+    return '<svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 11.5L13 4.5" stroke="#0f0f23" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+  function iconTrash(){
+    return '<svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-8 0v12a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+
+  function priorityRank(p){
+    return p === 'high' ? 0 : p === 'mid' ? 1 : 2;
+  }
+
+  function getVisibleTodos(){
+    let arr = todos.slice();
+    if(currentFilter === 'active') arr = arr.filter(t => !t.done);
+    else if(currentFilter === 'done') arr = arr.filter(t => t.done);
+    else if(['high','mid','low'].includes(currentFilter)) arr = arr.filter(t => t.priority === currentFilter);
+
+    arr.sort((a,b) => {
+      if(a.done !== b.done) return a.done ? 1 : -1;
+      if(priorityRank(a.priority) !== priorityRank(b.priority)) return priorityRank(a.priority) - priorityRank(b.priority);
+      if(a.due && b.due) return a.due.localeCompare(b.due);
+      if(a.due) return -1;
+      if(b.due) return 1;
+      return b.createdAt - a.createdAt;
+    });
+    return arr;
+  }
+
+  function render(){
+    const visible = getVisibleTodos();
+    $list.innerHTML = '';
+
+    if(visible.length === 0){
+      $empty.style.display = 'block';
+    } else {
+      $empty.style.display = 'none';
+    }
+
+    visible.forEach(todo => {
+      const dueInfo = getDueInfo(todo.due);
+      const item = document.createElement('div');
+      item.className = `item priority-${todo.priority}` + (todo.done ? ' done' : '') + (dueInfo && dueInfo.urgent && !todo.done ? ' urgent' : '');
+      item.dataset.id = todo.id;
+
+      item.innerHTML = `
+        <div class="checkbox" data-action="toggle">${iconCheck()}</div>
+        <div class="item-body">
+          <div class="item-title"></div>
+          <div class="item-meta">
+            <span class="badge ${todo.priority}">${priorityLabel(todo.priority)}</span>
+            ${dueInfo ? `<span class="due ${dueInfo.cls}">📅 ${dueInfo.text}</span>` : ''}
+          </div>
+        </div>
+        <button class="delete-btn" data-action="delete" aria-label="삭제">${iconTrash()}</button>
+      `;
+      item.querySelector('.item-title').textContent = todo.title;
+      $list.appendChild(item);
+    });
+
+    $statActive.textContent = todos.filter(t => !t.done).length;
+    $statDone.textContent = todos.filter(t => t.done).length;
+  }
+
+  function addTodo(){
+    const title = $inputTitle.value.trim();
+    if(!title){
+      showToast('할 일 내용을 입력해주세요.', 'danger');
+      $inputTitle.focus();
+      return;
+    }
+    const todo = {
+      id: uid(),
+      title,
+      priority: $inputPriority.value,
+      due: $inputDue.value || null,
+      done: false,
+      createdAt: Date.now()
+    };
+    todos.unshift(todo);
+    saveTodos();
+    render();
+    showToast('할 일을 추가했어요.', 'success');
+
+    $inputTitle.value = '';
+    $inputDue.value = '';
+    $inputPriority.value = 'mid';
+    $inputTitle.focus();
+  }
+
+  function toggleTodo(id){
+    const todo = todos.find(t => t.id === id);
+    if(!todo) return;
+    todo.done = !todo.done;
+    saveTodos();
+    render();
+    showToast(todo.done ? '완료 처리했어요.' : '다시 진행중으로 옮겼어요.', 'success');
+  }
+
+  function deleteTodo(id){
+    const el = $list.querySelector(`.item[data-id="${id}"]`);
+    if(el){
+      el.classList.add('removing');
+      setTimeout(() => {
+        todos = todos.filter(t => t.id !== id);
+        saveTodos();
+        render();
+      }, 240);
+    } else {
+      todos = todos.filter(t => t.id !== id);
+      saveTodos();
+      render();
+    }
+    showToast('할 일을 삭제했어요.', 'danger');
+  }
+
+  $btnAdd.addEventListener('click', addTodo);
+  $inputTitle.addEventListener('keydown', e => {
+    if(e.key === 'Enter') addTodo();
+  });
+
+  $list.addEventListener('click', e => {
+    const actionEl = e.target.closest('[data-action]');
+    if(!actionEl) return;
+    const itemEl = e.target.closest('.item');
+    const id = itemEl.dataset.id;
+    const action = actionEl.dataset.action;
+    if(action === 'toggle') toggleTodo(id);
+    else if(action === 'delete') deleteTodo(id);
+  });
+
+  $filterChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      $filterChips.forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      currentFilter = chip.dataset.filter;
+      render();
+    });
+  });
+
+  loadTodos();
+  render();
+})();
+</script>
+
+</body>
+</html>

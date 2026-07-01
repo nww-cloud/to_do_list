@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canvas To-Do Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #0f0f23; color: white; margin: 0; overflow: hidden; font-family: 'Inter', sans-serif; }
+        canvas { display: block; cursor: crosshair; }
+        .ui-overlay { position: absolute; top: 20px; left: 20px; right: 20px; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+<div class="ui-overlay flex flex-col gap-4">
+    <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700 backdrop-blur pointer-events-auto">
+        <h1 class="text-xl font-bold mb-3 text-indigo-400">Task Canvas</h1>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+            <input type="text" id="taskInput" placeholder="할 일을 입력하세요" class="bg-slate-800 p-2 rounded border border-slate-600 outline-none">
+            <select id="priorityInput" class="bg-slate-800 p-2 rounded border border-slate-600 outline-none">
+                <option value="high">높음</option>
+                <option value="medium">보통</option>
+                <option value="low">낮음</option>
+            </select>
+            <input type="date" id="dateInput" class="bg-slate-800 p-2 rounded border border-slate-600 outline-none">
+            <button id="addBtn" class="bg-indigo-600 hover:bg-indigo-500 p-2 rounded transition font-bold">추가</button>
+        </div>
+    </div>
+</div>
+
+<canvas id="appCanvas"></canvas>
+
+<script>
+const canvas = document.getElementById('appCanvas');
+const ctx = canvas.getContext('2d');
+let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    tasks.forEach((task, index) => {
+        const y = 150 + (index * 70);
+        
+        // Task Card Background
+        ctx.fillStyle = '#1e1e3f';
+        ctx.strokeStyle = task.done ? '#4f46e5' : '#334155';
+        ctx.lineWidth = 2;
+        roundRect(ctx, 20, y, canvas.width - 40, 60, 10, true, true);
+        
+        // Priority Color
+        const colors = { high: '#ef4444', medium: '#f59e0b', low: '#10b981' };
+        ctx.fillStyle = colors[task.priority];
+        ctx.fillRect(30, y + 15, 6, 30);
+        
+        // Text
+        ctx.fillStyle = task.done ? '#64748b' : 'white';
+        ctx.font = '16px Inter';
+        ctx.fillText(task.text, 50, y + 35);
+        ctx.fillText(task.date, canvas.width - 150, y + 35);
+    });
+    requestAnimationFrame(draw);
+}
+
+function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+    if (fill) ctx.fill();
+    if (stroke) ctx.stroke();
+}
+
+document.getElementById('addBtn').onclick = () => {
+    const text = document.getElementById('taskInput').value;
+    const priority = document.getElementById('priorityInput').value;
+    const date = document.getElementById('dateInput').value;
+    
+    if(!text) return;
+    
+    tasks.push({ text, priority, date, done: false });
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+    document.getElementById('taskInput').value = '';
+    
+    // Simple notification
+    console.log("Task added!");
+};
+
+draw();
+</script>
+</body>
+</html>
